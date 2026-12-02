@@ -140,7 +140,7 @@ export function HistoryPage({ reviews, onOpen }: { reviews: Reviews; onOpen: Pic
 export function ReviewDialog({ alert, review, onClose, onSave }: { alert: Alert; review?: Review; onClose: () => void; onSave: (id: string, review: Review) => Promise<string | void> | string | void }) {
   const { zoneName, mode, session } = useData()
   const live = mode === 'live'
-  const readOnly = live && session?.role === 'OPERADOR'   // quem decide é o supervisor
+  const readOnly = live && (session?.role === 'OPERADOR' || session?.role === 'FUNCIONARIO')   // quem decide é o supervisor
   const worker = useWorker(alert.employee, live && session?.role === 'SUPERVISOR')   // nome/cargo/setor só para o supervisor
   const dialog = useRef<HTMLDialogElement>(null)
   const noteField = useRef<HTMLTextAreaElement>(null)

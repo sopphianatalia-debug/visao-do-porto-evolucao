@@ -1,16 +1,17 @@
 // Sessão de login. O token fica no sessionStorage (some ao fechar a aba) — nunca no localStorage.
-export type Role = 'OPERADOR' | 'SUPERVISOR'
+export type Role = 'OPERADOR' | 'SUPERVISOR' | 'FUNCIONARIO'
+const ROLES: readonly string[] = ['OPERADOR', 'SUPERVISOR', 'FUNCIONARIO']
 export type Session = { token: string; username: string; name: string; role: Role }
 
 const KEY = 'visao-do-porto.session.v1'
-export const roleLabel: Record<Role, string> = { OPERADOR: 'Operador', SUPERVISOR: 'Supervisor' }
+export const roleLabel: Record<Role, string> = { OPERADOR: 'Operador', SUPERVISOR: 'Supervisor', FUNCIONARIO: 'Funcionário' }
 
 export class AuthRequired extends Error { constructor() { super('Entre com usuário e senha.') } }
 
 export function readSession(): Session | null {
   try {
     const raw = JSON.parse(sessionStorage.getItem(KEY) ?? 'null')
-    if (raw && typeof raw.token === 'string' && typeof raw.username === 'string' && (raw.role === 'OPERADOR' || raw.role === 'SUPERVISOR')) return raw as Session
+    if (raw && typeof raw.token === 'string' && typeof raw.username === 'string' && ROLES.includes(raw.role)) return raw as Session
   } catch { /* sem armazenamento */ }
   return null
 }

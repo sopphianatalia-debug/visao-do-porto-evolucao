@@ -299,6 +299,27 @@ test('operador acompanha em somente leitura: sem justificativa nem botões de de
   await expect(d.getByRole('button', { name: 'Descartar' })).toHaveCount(0)
 })
 
+test('funcionário entra, vê o próprio incidente com a imagem e só em leitura, sem buscar dados de trabalhador', async ({ page }) => {
+  const workerCalls: string[] = []
+  await page.addInitScript(() => {
+    sessionStorage.setItem('sem-demo', '1'); localStorage.removeItem('visao-do-porto.demo')
+    sessionStorage.setItem('visao-do-porto.session.v1', JSON.stringify({ token: 'TOKEN-FUNC', username: 'voluntario2', name: 'Voluntario 2', role: 'FUNCIONARIO' }))
+  })
+  await page.route('**/api/epi/incident/incidents', r => r.fulfill({ json: [{ incident_id: 'INC-000003', ppe_type: 'helmet', severity: 'HIGH', status: 'OPEN', reason: 'x', rule_id: 'R',
+    opened_at: '2026-11-23T14:32:00-03:00', duration_seconds: 1, source_cameras: ['CAM-PIER-01'], employee_id: 'FUNC-000002', review_status: 'PENDING' }] }))
+  await page.route('**/api/epi/tracker/cameras', r => r.fulfill({ json: [] }))
+  await page.route('**/api/epi/incident/incidents/INC-000003/evidence', r => r.fulfill({ json: [] }))
+  await page.route('**/api/epi/incident/workers/**', r => { workerCalls.push(r.request().url()); return r.fulfill({ status: 404, json: {} }) })
+  await page.goto('/#alertas')
+  await expect(page.getByText('Funcionário', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /EPI ausente: capacete/i }).click()
+  const d = page.getByRole('dialog')
+  await expect(d.getByTestId('operator-note')).toBeVisible()
+  await expect(d.getByRole('button', { name: 'Confirmar', exact: true })).toHaveCount(0)
+  await expect(d.getByLabel('Justificativa da revisão')).toHaveCount(0)
+  expect(workerCalls).toHaveLength(0)
+})
+
 test('aviso ativo: supervisor vê incidente novo na hora (alerta, contador no título); operador não', async ({ page, browser }) => {
   const inc = (id: string) => ({ incident_id: id, ppe_type: 'helmet', severity: 'HIGH', status: 'OPEN', reason: 'x', rule_id: 'R',
     opened_at: '2026-11-23T14:32:00-03:00', duration_seconds: 1, source_cameras: ['CAM-PIER-01'], employee_id: 'F1', review_status: 'PENDING' })
