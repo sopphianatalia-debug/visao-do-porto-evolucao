@@ -82,3 +82,15 @@ Base: https://github.com/diegovitor90/visao-do-porto @ 65c5f23 (17/11/2026). O o
 - Na tela, o supervisor vê "Maria Souza · Operadora · Píer e bordo (FUNC-000001)" no aviso ativo e na revisão. O operador continua vendo só o código.
 - Se o cadastro estiver fora do ar ou o código não existir, a tela mostra só o código (sem erro). Para ter nomes, rode antes `sync_trabalhadores.py`.
 - Dependência do Diego: o Spring dele precisa ter `setor` e `cargo` por trabalhador; sem isso o Identity usa um setor/cargo padrão na sincronização.
+
+### 8.5 Perfil FUNCIONÁRIO no front (commit 74fc4c3, nota de 06/12/2026)
+- **Problema:** o front só conhecia OPERADOR e SUPERVISOR. Quem entrava como FUNCIONARIO tinha a sessão descartada e voltava para o login, em ciclo.
+- **Agora:** o front aceita FUNCIONARIO. Ele entra, vê só os próprios incidentes (o serviço filtra) com a imagem da evidência, **somente leitura**: sem Confirmar/Descartar/justificativa e sem buscar dados de trabalhadores (`/workers/**`, que é só do supervisor).
+- **Arquivos:** `frontend/src/features/auth/session.ts` (papel e rótulo), `frontend/src/features/operations/Operations.tsx` (modo leitura) e um teste novo em `frontend/tests/mvp.spec.ts`. Testes do front: 19 passam, 1 pulado de propósito.
+- **Ainda não existe:** tela própria "meus incidentes". O funcionário usa a mesma tela, com menos poderes, e a barra lateral ainda mostra setores e câmeras. Mostrar ou esconder isso é decisão de produto (grupo). Nada disso foi implementado sem pedido.
+
+#### Como atualizar o front (quem já tem o repositório)
+- Baixar a versão nova: `cd ~/visao-do-porto-evolucao && git pull`
+- Rodar: `cd ~/visao-do-porto-evolucao/frontend && npm run dev`
+- Quem ainda não tem: `git clone https://github.com/sopphianatalia-debug/visao-do-porto-evolucao.git` e, dentro de `frontend`, `npm install` uma vez.
+- Se o `git pull` reclamar de mudanças locais, salvar o trabalho com um commit antes. O repositório original (diegovitor90/visao-do-porto) não é alterado.
